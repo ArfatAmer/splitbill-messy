@@ -1,39 +1,51 @@
-from app.currency_utils import as_money, round_rupees
+from app.currency_utils import cents_to_money, rupees_to_cents
 
 
 def balances_for(expenses, members):
-    balances = {member: 0.0 for member in members}
+    balances = {member: 0 for member in members}
     for expense in expenses:
-        amount = round_rupees(expense["amount"])
+        amount = rupees_to_cents(expense["amount"])
         participants = expense["participants"] or list(members)
-        share = round(amount / len(participants), 2)
-        balances[expense["payer"]] = round(balances[expense["payer"]] + amount, 2)
-        for person in participants:
-            balances[person] = round(balances[person] - share, 2)
+        whole_rupees, fraction_cents = divmod(amount, 100)
+        base_rupees, remainder = divmod(whole_rupees, len(participants))
+        shares = [
+            base_rupees * 100 + (100 if index < remainder else 0)
+            for index in range(len(participants))
+        ]
+        remaining_cents = fraction_cents
+        for index in range(len(participants)):
+            if remaining_cents == 0:
+                break
+            if len(participants) == 0:
+                break
+            add = remaining_cents // (len(participants) - index)
+            if add == 0:
+                add = 1
+            shares[index] += add
+            remaining_cents -= add
+        balances[expense["payer"]] += amount
+        for index, person in enumerate(participants):
+            share = shares[index]
+            balances[person] -= share
     return balances
 
 
 def settle(expenses, members):
     balances = balances_for(expenses, members)
-    debtors = sorted(
-        ((round(-amount, 2), name) for name, amount in balances.items() if amount < -0.001)
-    )
-    creditors = sorted(
-        ((round(amount, 2), name) for name, amount in balances.items() if amount > 0.001)
-    )
+    debtors = [(-balances[name], name) for name in members if balances[name] < 0]
+    creditors = [(balances[name], name) for name in members if balances[name] > 0]
     transfers = []
     i = 0
     j = 0
     while i < len(debtors) and j < len(creditors):
         owed, debtor = debtors[i]
         due, creditor = creditors[j]
-        paid = round(min(owed, due), 2)
-        rendered = as_money(paid)
-        if not isinstance(rendered, str):
-            rendered = f"{rendered:.2f}"
-        transfers.append({"from": debtor, "to": creditor, "amount": rendered})
-        owed = round(owed - paid, 2)
-        due = round(due - paid, 2)
+        paid = min(owed, due)
+        transfers.append(
+            {"from": debtor, "to": creditor, "amount": cents_to_money(paid)}
+        )
+        owed -= paid
+        due -= paid
         debtors[i] = (owed, debtor)
         creditors[j] = (due, creditor)
         if owed <= 0:
