@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 
@@ -277,7 +278,7 @@ def test_fractional_rupee_settlement(tmp_path, monkeypatch):
         f"/groups/{group_id}/expenses",
         json={
             "payer": "Asha",
-            "amount": "100.25",
+            "amount": "100.01",
             "description": "dinner",
         },
     )
@@ -285,4 +286,8 @@ def test_fractional_rupee_settlement(tmp_path, monkeypatch):
     assert response.status_code == 201
     settlement = client.get(f"/groups/{group_id}/settlement")
     assert settlement.status_code == 200
-    assert sum(float(item["amount"]) for item in settlement.json()["transfers"]) == 67.16
+    total = sum(
+        (Decimal(item["amount"]) for item in settlement.json()["transfers"]),
+        Decimal("0"),
+    )
+    assert total == Decimal("67.01")
