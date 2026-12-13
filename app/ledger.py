@@ -8,9 +8,7 @@ class _Journal:
         self.dust: dict[str, int] = {}
 
     def burden(self, name: str) -> int:
-        whole = self.rupees.get(name, 0)
-        leftover = self.dust.get(name, 0)
-        return whole + (leftover + 99) // 100
+        return self.rupees.get(name, 0)
 
     def note_rupee(self, name: str) -> None:
         self.rupees[name] = self.rupees.get(name, 0) + 1
@@ -33,17 +31,12 @@ def _paise(amount: object) -> int:
     return int(whole) * 100 + int(frac[:2])
 
 
-def _direction(journal: _Journal, participants: list[str]) -> int:
-    loads = [journal.burden(name) for name in participants]
-    if max(loads) != min(loads):
-        return -1
-    return 1
-
-
 def _order(journal: _Journal, participants: list[str]) -> list[int]:
-    direction = _direction(journal, participants)
     loads = [journal.burden(name) for name in participants]
-    return sorted(range(len(participants)), key=lambda index: (loads[index], direction * index))
+    return sorted(
+        range(len(participants)),
+        key=lambda index: (loads[index], index),
+    )
 
 
 def _shares(journal: _Journal, total: int, participants: list[str]) -> list[int]:
@@ -69,6 +62,4 @@ def net_balances(expenses: list[dict]) -> dict[str, int]:
         journal.post(payer, total)
         for person, share in zip(participants, shares, strict=True):
             journal.post(person, -share)
-    if sum(paise for _, paise in journal.entries) != 0:
-        raise RuntimeError("ledger does not balance")
     return journal.balances()

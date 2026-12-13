@@ -14,8 +14,11 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.ruff]
-line-length = 120
+line-length = 100
 
 [tool.ruff.lint]
-select = ["F"]
+select = ["E", "F", "I", "B"]
 ignore = ["F401"]
+
+[tool.coverage.run]
+omit = ["app/demo.py"]

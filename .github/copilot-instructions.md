@@ -1,0 +1,13 @@
+- Store and return amounts as rupee strings with exactly two decimal places, for example `"100.00"`.
+- Divide an expense into whole rupees before distributing it, allocating each leftover ₹1 to the next earlier listed participant.
+- The payer is owed the full amount and also owes their own share.
+- `POST /groups` returns `201` with `{id, name, participants}`.
+- `POST /groups/{id}/expenses` returns `201` and stores/returns the expense participants.
+- `GET /groups/{id}/settlement` returns `{transfers: [{from, to, amount}]}`.
+- A missing group is `404`.
+- Bad amounts, unknown people, and empty names return `400` or `422`, never `500`.
+- Names are stored as given, including apostrophes such as `O'Brien`.
+- A blank group name or blank participant is invalid.
+- Keep lines in `app/` at 100 characters or fewer.
+- Ruff must pass with `E`, `F`, `I`, and `B` rules enabled.
+- Split functions that exceed 45 lines or 8 branches across helpers.
