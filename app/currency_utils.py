@@ -1,24 +1,25 @@
 import re
-from decimal import Decimal, InvalidOperation
-
+from decimal import Decimal
 
 MONEY_PATTERN = re.compile(r"^[0-9]+\.[0-9]{2}$")
 
 
 def parse_rupees(value):
-    if not isinstance(value, str) or not MONEY_PATTERN.fullmatch(value):
+    valid_type = isinstance(value, str)
+    if not valid_type or not MONEY_PATTERN.fullmatch(value):
         raise ValueError("amount")
-    try:
-        amount = Decimal(value)
-    except InvalidOperation:
-        raise ValueError("amount")
+    amount = Decimal(value)
     if not amount.is_finite() or amount <= 0:
         raise ValueError("amount")
     return amount
 
 
 def rupees_to_cents(value):
-    amount = parse_rupees(value) if isinstance(value, str) else Decimal(str(value))
+    amount = (
+        parse_rupees(value)
+        if isinstance(value, str)
+        else Decimal(str(value))
+    )
     return int(amount * 100)
 
 

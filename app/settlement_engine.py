@@ -16,8 +16,6 @@ def balances_for(expenses, members):
         for index in range(len(participants)):
             if remaining_cents == 0:
                 break
-            if len(participants) == 0:
-                break
             add = remaining_cents // (len(participants) - index)
             if add == 0:
                 add = 1

@@ -8,3 +8,6 @@
 - Bad amounts, unknown people, and empty names return `400` or `422`, never `500`.
 - Names are stored as given, including apostrophes such as `O'Brien`.
 - A blank group name or blank participant is invalid.
+- Keep lines in `app/` at 100 characters or fewer.
+- Ruff must pass with `E`, `F`, `I`, and `B` rules enabled.
+- Split functions that exceed 45 lines or 8 branches across helpers.
